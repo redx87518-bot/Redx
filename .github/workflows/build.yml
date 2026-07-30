@@ -1,0 +1,91 @@
+name: Build REDX TOOL APK
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: 'stable'
+          cache: true
+
+      - name: Get Flutter dependencies
+        run: flutter pub get
+
+      - name: Check Flutter doctor
+        run: flutter doctor -v
+
+      - name: Build Debug APK
+        run: |
+          flutter build apk --debug --no-shrink \
+            --dart-define=FLUTTER_WEB_USE_SKIA=false
+
+      - name: Build Release APK (unsigned)
+        run: |
+          flutter build apk --release --no-shrink \
+            --dart-define=FLUTTER_WEB_USE_SKIA=false
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: REDX-TOOL-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 30
+
+      - name: Upload Release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: REDX-TOOL-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
+
+      - name: Create GitHub Release
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: v2.0.0-${{ github.run_number }}
+          name: "REDX TOOL v2.0.0 (Build ${{ github.run_number }})"
+          body: |
+            ## REDX TOOL v2.0.0
+
+            ### What's new:
+            - ✨ Complete UI redesign with dark purple theme
+            - 🌐 Built-in web browser with navigation controls
+            - 📱 Navigation drawer with quick access links
+            - 🎨 Animated splash screen
+            - 🔗 Quick access to Telegram, YouTube, Discord & more
+            - 🛠️ URL bar for opening any website
+            - ⚡ Smooth animations and transitions
+            - 🔒 Proper Android permission handling (no more crashes)
+            - 📦 Fixed all manifest exported attribute issues
+
+            ### Download:
+            - **app-debug.apk** — For testing (no signing required)
+            - **app-release.apk** — For installation (unsigned, enable install from unknown sources)
+          files: |
+            build/app/outputs/flutter-apk/app-debug.apk
+            build/app/outputs/flutter-apk/app-release.apk
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
