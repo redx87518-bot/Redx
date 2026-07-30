@@ -391,7 +391,7 @@ class _WebViewScreenState extends State<WebViewScreen>
       onPressed: enabled ? onTap : null,
       icon: Icon(
         icon,
-        color: enabled ? Colors.white70 : Colors.white20,
+        color: enabled ? Colors.white70 : Colors.white24,
         size: 22,
       ),
       splashRadius: 24,

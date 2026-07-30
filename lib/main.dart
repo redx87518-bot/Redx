@@ -75,7 +75,7 @@ class RedxApp extends StatelessWidget {
         backgroundColor: surfaceColor,
         elevation: 8,
       ),
-      cardTheme: const CardThemeData(
+      cardTheme: const CardTheme(
         color: cardColor,
         elevation: 4,
         shape: RoundedRectangleBorder(
